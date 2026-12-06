@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  CROP_PROFILES,
   SOIL_PRESETS,
   analyzeSoilAndRecommend,
   buildOpenMeteoUrl,
@@ -9,7 +10,36 @@ import {
   parseOpenMeteoResponse,
 } from './agronomy';
 
-test('Alluvial Soil - High N recommends rice or sugarcane and minimal urea', () => {
+test('Dataset includes all 15 requested major Indian crops with harvest days and market demand', () => {
+  const requiredCrops = [
+    'rice',
+    'wheat',
+    'maize',
+    'cotton',
+    'groundnut',
+    'chickpea',
+    'pigeonpeas',
+    'mungbean',
+    'banana',
+    'mango',
+    'pomegranate',
+    'watermelon',
+    'coffee',
+    'jute',
+    'sugarcane',
+  ];
+  const ids = new Set(CROP_PROFILES.map((c) => c.id));
+  for (const cropId of requiredCrops) {
+    assert.ok(ids.has(cropId as never), `Missing required crop: ${cropId}`);
+  }
+  assert.ok(CROP_PROFILES.length >= 15);
+  for (const crop of CROP_PROFILES) {
+    assert.ok(crop.harvestDays[0] > 0 && crop.harvestDays[1] >= crop.harvestDays[0]);
+    assert.ok(['very_high', 'high', 'moderate'].includes(crop.marketDemand));
+  }
+});
+
+test('Alluvial Soil - High N recommends rice or sugarcane, returns Top 3, and minimal urea', () => {
   const preset = SOIL_PRESETS.find((p) => p.id === 'alluvial_high_n');
   assert.ok(preset, 'Alluvial preset exists');
 
@@ -20,10 +50,13 @@ test('Alluvial Soil - High N recommends rice or sugarcane and minimal urea', () 
   );
   assert.ok(result.topCrop.matchPercent >= 80);
   assert.equal(result.fertilizerPlan.ureaKgPerHa, 0);
-  assert.equal(result.alternatives.length, 3);
+  assert.equal(result.topThree.length, 3);
+  assert.equal(result.topThree[0].crop.id, result.topCrop.crop.id);
+  assert.ok(result.topThree[0].matchPercent >= result.topThree[1].matchPercent);
+  assert.ok(result.topThree[1].matchPercent >= result.topThree[2].matchPercent);
 });
 
-test('Black Cotton Soil - Low P recommends cotton and prescribes DAP', () => {
+test('Black Cotton Soil - Low P recommends cotton and prescribes DAP + SSP + organic alternatives', () => {
   const preset = SOIL_PRESETS.find((p) => p.id === 'black_cotton_low_p');
   assert.ok(preset, 'Black cotton preset exists');
 
@@ -35,6 +68,9 @@ test('Black Cotton Soil - Low P recommends cotton and prescribes DAP', () => {
   );
   assert.equal(pDiag?.status, 'deficient');
   assert.ok(result.fertilizerPlan.dapKgPerHa > 0);
+  assert.ok(result.fertilizerPlan.sspKgPerHa > result.fertilizerPlan.dapKgPerHa);
+  assert.ok(result.fertilizerPlan.organicAlternative.rockPhosphateKgPerHa > 0);
+  assert.equal(result.fertilizerPlan.organicAlternative.needsBiofertilizerP, true);
 });
 
 test('Sandy Soil - Acidic recommends acid-tolerant crop and agricultural lime', () => {
@@ -43,7 +79,7 @@ test('Sandy Soil - Acidic recommends acid-tolerant crop and agricultural lime', 
 
   const result = analyzeSoilAndRecommend(preset.values);
   assert.ok(
-    ['finger_millet', 'groundnut', 'potato'].includes(result.topCrop.crop.id),
+    ['finger_millet', 'groundnut', 'potato', 'coffee'].includes(result.topCrop.crop.id),
     `Expected acid-tolerant crop, got ${result.topCrop.crop.id}`
   );
   assert.equal(result.fertilizerPlan.phCategory, 'strongly_acidic');
@@ -56,9 +92,36 @@ test('Arid Soil - Low Moisture recommends pearl millet or chickpea', () => {
   assert.ok(preset);
   const result = analyzeSoilAndRecommend(preset.values);
   assert.ok(
-    ['pearl_millet', 'chickpea'].includes(result.topCrop.crop.id),
+    ['pearl_millet', 'chickpea', 'pomegranate'].includes(result.topCrop.crop.id),
     `Expected dryland crop, got ${result.topCrop.crop.id}`
   );
+});
+
+test('Potassium-rich tropical conditions match banana and compute MOP + organic potash', () => {
+  const result = analyzeSoilAndRecommend({
+    nitrogen: 105,
+    phosphorus: 68,
+    potassium: 165,
+    ph: 6.6,
+    temperature: 28,
+    humidity: 82,
+    rainfall: 150,
+  });
+  assert.equal(result.topCrop.crop.id, 'banana');
+  assert.ok(result.topCrop.matchPercent >= 90);
+});
+
+test('Cool high-rainfall acidic hill profile matches coffee', () => {
+  const result = analyzeSoilAndRecommend({
+    nitrogen: 100,
+    phosphorus: 35,
+    potassium: 45,
+    ph: 5.8,
+    temperature: 21,
+    humidity: 78,
+    rainfall: 190,
+  });
+  assert.equal(result.topCrop.crop.id, 'coffee');
 });
 
 test('clampParameter enforces bounds and step precision', () => {

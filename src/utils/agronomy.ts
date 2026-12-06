@@ -3,9 +3,17 @@ export type CropId =
   | 'wheat'
   | 'maize'
   | 'cotton'
-  | 'sugarcane'
   | 'groundnut'
   | 'chickpea'
+  | 'pigeonpeas'
+  | 'mungbean'
+  | 'banana'
+  | 'mango'
+  | 'pomegranate'
+  | 'watermelon'
+  | 'coffee'
+  | 'jute'
+  | 'sugarcane'
   | 'soybean'
   | 'pearl_millet'
   | 'finger_millet'
@@ -29,6 +37,7 @@ export type PhCategory =
 
 export type SeasonType = 'kharif' | 'rabi' | 'annual' | 'zaid';
 export type WaterRequirement = 'high' | 'moderate' | 'low';
+export type MarketDemandLevel = 'very_high' | 'high' | 'moderate';
 
 export interface SoilClimateInput {
   nitrogen: number;
@@ -145,7 +154,9 @@ interface RangeSpec {
 export interface CropProfile {
   id: CropId;
   season: SeasonType;
+  harvestDays: [number, number];
   water: WaterRequirement;
+  marketDemand: MarketDemandLevel;
   targetNPK: { n: number; p: number; k: number };
   idealPh: [number, number];
   idealTemp: [number, number];
@@ -165,7 +176,9 @@ export const CROP_PROFILES: CropProfile[] = [
   {
     id: 'rice',
     season: 'kharif',
+    harvestDays: [110, 140],
     water: 'high',
+    marketDemand: 'very_high',
     targetNPK: { n: 100, p: 50, k: 50 },
     idealPh: [5.5, 7.0],
     idealTemp: [22, 34],
@@ -183,7 +196,9 @@ export const CROP_PROFILES: CropProfile[] = [
   {
     id: 'wheat',
     season: 'rabi',
+    harvestDays: [115, 145],
     water: 'moderate',
+    marketDemand: 'very_high',
     targetNPK: { n: 90, p: 50, k: 45 },
     idealPh: [6.0, 7.6],
     idealTemp: [12, 24],
@@ -201,7 +216,9 @@ export const CROP_PROFILES: CropProfile[] = [
   {
     id: 'maize',
     season: 'kharif',
+    harvestDays: [90, 115],
     water: 'moderate',
+    marketDemand: 'high',
     targetNPK: { n: 85, p: 50, k: 50 },
     idealPh: [5.8, 7.3],
     idealTemp: [18, 30],
@@ -219,7 +236,9 @@ export const CROP_PROFILES: CropProfile[] = [
   {
     id: 'cotton',
     season: 'kharif',
+    harvestDays: [150, 180],
     water: 'moderate',
+    marketDemand: 'high',
     targetNPK: { n: 80, p: 45, k: 55 },
     idealPh: [6.2, 8.2],
     idealTemp: [22, 36],
@@ -235,27 +254,11 @@ export const CROP_PROFILES: CropProfile[] = [
     },
   },
   {
-    id: 'sugarcane',
-    season: 'annual',
-    water: 'high',
-    targetNPK: { n: 120, p: 55, k: 75 },
-    idealPh: [6.0, 7.8],
-    idealTemp: [24, 35],
-    idealRainfall: [120, 240],
-    ranges: {
-      nitrogen: { min: 95, max: 140, tolerance: 45, weight: 1.3 },
-      phosphorus: { min: 35, max: 70, tolerance: 35, weight: 1.0 },
-      potassium: { min: 55, max: 110, tolerance: 45, weight: 1.2 },
-      ph: { min: 6.0, max: 7.8, tolerance: 1.2, weight: 1.5 },
-      temperature: { min: 24, max: 35, tolerance: 7, weight: 1.6 },
-      humidity: { min: 65, max: 88, tolerance: 22, weight: 1.2 },
-      rainfall: { min: 120, max: 240, tolerance: 70, weight: 1.8 },
-    },
-  },
-  {
     id: 'groundnut',
     season: 'kharif',
+    harvestDays: [100, 125],
     water: 'moderate',
+    marketDemand: 'high',
     targetNPK: { n: 30, p: 55, k: 45 },
     idealPh: [5.4, 7.0],
     idealTemp: [22, 33],
@@ -273,7 +276,9 @@ export const CROP_PROFILES: CropProfile[] = [
   {
     id: 'chickpea',
     season: 'rabi',
+    harvestDays: [95, 120],
     water: 'low',
+    marketDemand: 'high',
     targetNPK: { n: 30, p: 55, k: 40 },
     idealPh: [6.0, 8.0],
     idealTemp: [15, 28],
@@ -289,9 +294,191 @@ export const CROP_PROFILES: CropProfile[] = [
     },
   },
   {
+    id: 'pigeonpeas',
+    season: 'kharif',
+    harvestDays: [140, 180],
+    water: 'low',
+    marketDemand: 'high',
+    targetNPK: { n: 25, p: 55, k: 35 },
+    idealPh: [5.8, 7.6],
+    idealTemp: [22, 34],
+    idealRainfall: [65, 115],
+    ranges: {
+      nitrogen: { min: 10, max: 45, tolerance: 35, weight: 1.3 },
+      phosphorus: { min: 35, max: 75, tolerance: 35, weight: 1.1 },
+      potassium: { min: 20, max: 50, tolerance: 30, weight: 1.0 },
+      ph: { min: 5.8, max: 7.6, tolerance: 1.2, weight: 1.5 },
+      temperature: { min: 22, max: 34, tolerance: 7, weight: 1.5 },
+      humidity: { min: 42, max: 72, tolerance: 22, weight: 1.1 },
+      rainfall: { min: 65, max: 115, tolerance: 45, weight: 1.6 },
+    },
+  },
+  {
+    id: 'mungbean',
+    season: 'zaid',
+    harvestDays: [60, 75],
+    water: 'low',
+    marketDemand: 'high',
+    targetNPK: { n: 25, p: 45, k: 30 },
+    idealPh: [6.2, 7.5],
+    idealTemp: [25, 36],
+    idealRainfall: [40, 80],
+    ranges: {
+      nitrogen: { min: 10, max: 42, tolerance: 32, weight: 1.3 },
+      phosphorus: { min: 30, max: 62, tolerance: 30, weight: 1.1 },
+      potassium: { min: 18, max: 45, tolerance: 28, weight: 1.0 },
+      ph: { min: 6.2, max: 7.5, tolerance: 1.1, weight: 1.5 },
+      temperature: { min: 25, max: 36, tolerance: 7, weight: 1.6 },
+      humidity: { min: 55, max: 84, tolerance: 20, weight: 1.3 },
+      rainfall: { min: 40, max: 80, tolerance: 35, weight: 1.6 },
+    },
+  },
+  {
+    id: 'banana',
+    season: 'annual',
+    harvestDays: [300, 365],
+    water: 'high',
+    marketDemand: 'very_high',
+    targetNPK: { n: 115, p: 70, k: 150 },
+    idealPh: [6.0, 7.5],
+    idealTemp: [23, 34],
+    idealRainfall: [105, 195],
+    ranges: {
+      nitrogen: { min: 85, max: 135, tolerance: 45, weight: 1.2 },
+      phosphorus: { min: 50, max: 90, tolerance: 35, weight: 1.1 },
+      potassium: { min: 110, max: 195, tolerance: 55, weight: 1.7 },
+      ph: { min: 6.0, max: 7.5, tolerance: 1.1, weight: 1.5 },
+      temperature: { min: 23, max: 34, tolerance: 7, weight: 1.5 },
+      humidity: { min: 70, max: 92, tolerance: 20, weight: 1.3 },
+      rainfall: { min: 105, max: 195, tolerance: 60, weight: 1.6 },
+    },
+  },
+  {
+    id: 'mango',
+    season: 'annual',
+    harvestDays: [120, 150],
+    water: 'moderate',
+    marketDemand: 'very_high',
+    targetNPK: { n: 60, p: 40, k: 75 },
+    idealPh: [5.5, 7.5],
+    idealTemp: [24, 36],
+    idealRainfall: [75, 145],
+    ranges: {
+      nitrogen: { min: 35, max: 80, tolerance: 40, weight: 1.1 },
+      phosphorus: { min: 22, max: 55, tolerance: 30, weight: 1.0 },
+      potassium: { min: 55, max: 105, tolerance: 40, weight: 1.3 },
+      ph: { min: 5.5, max: 7.5, tolerance: 1.2, weight: 1.4 },
+      temperature: { min: 24, max: 36, tolerance: 7, weight: 1.7 },
+      humidity: { min: 45, max: 70, tolerance: 20, weight: 1.3 },
+      rainfall: { min: 75, max: 145, tolerance: 50, weight: 1.5 },
+    },
+  },
+  {
+    id: 'pomegranate',
+    season: 'annual',
+    harvestDays: [150, 180],
+    water: 'low',
+    marketDemand: 'very_high',
+    targetNPK: { n: 50, p: 35, k: 65 },
+    idealPh: [6.2, 7.8],
+    idealTemp: [22, 35],
+    idealRainfall: [35, 80],
+    ranges: {
+      nitrogen: { min: 30, max: 70, tolerance: 38, weight: 1.1 },
+      phosphorus: { min: 20, max: 50, tolerance: 30, weight: 1.0 },
+      potassium: { min: 45, max: 90, tolerance: 40, weight: 1.3 },
+      ph: { min: 6.2, max: 7.8, tolerance: 1.2, weight: 1.5 },
+      temperature: { min: 22, max: 35, tolerance: 7, weight: 1.5 },
+      humidity: { min: 35, max: 62, tolerance: 22, weight: 1.3 },
+      rainfall: { min: 35, max: 80, tolerance: 40, weight: 1.6 },
+    },
+  },
+  {
+    id: 'watermelon',
+    season: 'zaid',
+    harvestDays: [75, 95],
+    water: 'moderate',
+    marketDemand: 'high',
+    targetNPK: { n: 85, p: 45, k: 60 },
+    idealPh: [6.0, 7.2],
+    idealTemp: [24, 35],
+    idealRainfall: [35, 70],
+    ranges: {
+      nitrogen: { min: 65, max: 110, tolerance: 40, weight: 1.2 },
+      phosphorus: { min: 28, max: 60, tolerance: 32, weight: 1.0 },
+      potassium: { min: 45, max: 80, tolerance: 35, weight: 1.2 },
+      ph: { min: 6.0, max: 7.2, tolerance: 1.1, weight: 1.5 },
+      temperature: { min: 24, max: 35, tolerance: 6, weight: 1.7 },
+      humidity: { min: 58, max: 85, tolerance: 20, weight: 1.3 },
+      rainfall: { min: 35, max: 70, tolerance: 35, weight: 1.6 },
+    },
+  },
+  {
+    id: 'coffee',
+    season: 'annual',
+    harvestDays: [210, 270],
+    water: 'high',
+    marketDemand: 'very_high',
+    targetNPK: { n: 100, p: 35, k: 45 },
+    idealPh: [5.2, 6.5],
+    idealTemp: [18, 27],
+    idealRainfall: [145, 245],
+    ranges: {
+      nitrogen: { min: 80, max: 120, tolerance: 40, weight: 1.2 },
+      phosphorus: { min: 20, max: 50, tolerance: 30, weight: 1.0 },
+      potassium: { min: 28, max: 60, tolerance: 32, weight: 1.0 },
+      ph: { min: 5.2, max: 6.5, tolerance: 1.0, weight: 1.8 },
+      temperature: { min: 18, max: 27, tolerance: 6, weight: 1.8 },
+      humidity: { min: 65, max: 88, tolerance: 20, weight: 1.3 },
+      rainfall: { min: 145, max: 245, tolerance: 60, weight: 1.9 },
+    },
+  },
+  {
+    id: 'jute',
+    season: 'kharif',
+    harvestDays: [110, 140],
+    water: 'high',
+    marketDemand: 'moderate',
+    targetNPK: { n: 75, p: 40, k: 45 },
+    idealPh: [5.6, 7.2],
+    idealTemp: [24, 36],
+    idealRainfall: [145, 225],
+    ranges: {
+      nitrogen: { min: 55, max: 95, tolerance: 38, weight: 1.2 },
+      phosphorus: { min: 28, max: 55, tolerance: 30, weight: 1.0 },
+      potassium: { min: 30, max: 60, tolerance: 30, weight: 1.0 },
+      ph: { min: 5.6, max: 7.2, tolerance: 1.1, weight: 1.5 },
+      temperature: { min: 24, max: 36, tolerance: 7, weight: 1.6 },
+      humidity: { min: 72, max: 92, tolerance: 18, weight: 1.5 },
+      rainfall: { min: 145, max: 225, tolerance: 55, weight: 1.8 },
+    },
+  },
+  {
+    id: 'sugarcane',
+    season: 'annual',
+    harvestDays: [300, 365],
+    water: 'high',
+    marketDemand: 'very_high',
+    targetNPK: { n: 120, p: 55, k: 75 },
+    idealPh: [6.0, 7.8],
+    idealTemp: [24, 35],
+    idealRainfall: [120, 240],
+    ranges: {
+      nitrogen: { min: 95, max: 140, tolerance: 45, weight: 1.3 },
+      phosphorus: { min: 35, max: 70, tolerance: 35, weight: 1.0 },
+      potassium: { min: 55, max: 110, tolerance: 45, weight: 1.2 },
+      ph: { min: 6.0, max: 7.8, tolerance: 1.2, weight: 1.5 },
+      temperature: { min: 24, max: 35, tolerance: 7, weight: 1.6 },
+      humidity: { min: 65, max: 88, tolerance: 22, weight: 1.2 },
+      rainfall: { min: 120, max: 240, tolerance: 70, weight: 1.8 },
+    },
+  },
+  {
     id: 'soybean',
     season: 'kharif',
+    harvestDays: [95, 115],
     water: 'moderate',
+    marketDemand: 'high',
     targetNPK: { n: 35, p: 65, k: 50 },
     idealPh: [6.0, 7.6],
     idealTemp: [20, 32],
@@ -309,7 +496,9 @@ export const CROP_PROFILES: CropProfile[] = [
   {
     id: 'pearl_millet',
     season: 'kharif',
+    harvestDays: [75, 95],
     water: 'low',
+    marketDemand: 'moderate',
     targetNPK: { n: 50, p: 30, k: 30 },
     idealPh: [5.5, 8.2],
     idealTemp: [26, 39],
@@ -327,7 +516,9 @@ export const CROP_PROFILES: CropProfile[] = [
   {
     id: 'finger_millet',
     season: 'kharif',
+    harvestDays: [100, 125],
     water: 'low',
+    marketDemand: 'high',
     targetNPK: { n: 45, p: 35, k: 35 },
     idealPh: [4.6, 6.5],
     idealTemp: [20, 31],
@@ -345,7 +536,9 @@ export const CROP_PROFILES: CropProfile[] = [
   {
     id: 'potato',
     season: 'rabi',
+    harvestDays: [85, 110],
     water: 'moderate',
+    marketDemand: 'very_high',
     targetNPK: { n: 100, p: 70, k: 95 },
     idealPh: [4.8, 6.2],
     idealTemp: [14, 24],
@@ -363,7 +556,9 @@ export const CROP_PROFILES: CropProfile[] = [
   {
     id: 'mustard',
     season: 'rabi',
+    harvestDays: [105, 130],
     water: 'low',
+    marketDemand: 'high',
     targetNPK: { n: 65, p: 40, k: 35 },
     idealPh: [6.0, 7.6],
     idealTemp: [12, 24],
@@ -393,12 +588,17 @@ export function clampParameter(
   return Math.round(clamped);
 }
 
-function scoreRange(value: number, spec: RangeSpec): number {
+function normalizedDistance(value: number, spec: RangeSpec): number {
   if (value >= spec.min && value <= spec.max) {
-    return 1;
+    return 0;
   }
   const distance = value < spec.min ? spec.min - value : value - spec.max;
-  const ratio = distance / spec.tolerance;
+  return distance / spec.tolerance;
+}
+
+function scoreRange(value: number, spec: RangeSpec): number {
+  const ratio = normalizedDistance(value, spec);
+  if (ratio === 0) return 1;
   return Math.max(0.05, Math.exp(-(ratio * ratio) * 1.1));
 }
 
@@ -425,21 +625,37 @@ export type PhAmendmentType =
   | 'gypsum_mild'
   | 'gypsum';
 
+export interface OrganicAlternativePlan {
+  vermicompostKgPerHa: number;
+  neemCakeKgPerHa: number;
+  rockPhosphateKgPerHa: number;
+  woodAshKgPerHa: number;
+  fymTonnesPerHa: number;
+  needsBiofertilizerP: boolean;
+  needsBiofertilizerK: boolean;
+  needsGreenManure: boolean;
+}
+
 export interface FertilizerPlan {
   ureaKgPerHa: number;
+  ureaWithSspKgPerHa: number;
   dapKgPerHa: number;
+  sspKgPerHa: number;
   mopKgPerHa: number;
   ureaKgPerAcre: number;
   dapKgPerAcre: number;
+  sspKgPerAcre: number;
   mopKgPerAcre: number;
   phCategory: PhCategory;
   phAmendment: PhAmendmentType;
   phAmendmentKgPerHa: number;
   splitApplicationRequired: boolean;
+  organicAlternative: OrganicAlternativePlan;
 }
 
 export interface AgronomyRecommendation {
   topCrop: CropMatch;
+  topThree: CropMatch[];
   alternatives: CropMatch[];
   nutrientDiagnostics: NutrientDiagnostic[];
   fertilizerPlan: FertilizerPlan;
@@ -473,20 +689,34 @@ export function analyzeSoilAndRecommend(
     rainfall: clampParameter('rainfall', rawInput.rainfall),
   };
 
-  const scored: CropMatch[] = CROP_PROFILES.map((crop) => {
+  const scoredWithRaw = CROP_PROFILES.map((crop) => {
     const keys = Object.keys(crop.ranges) as (keyof SoilClimateInput)[];
-    let weightedSum = 0;
+    let weightedSquaredDist = 0;
+    let weightedCentrality = 0;
     let totalWeight = 0;
 
     const factorScores = {} as Record<keyof SoilClimateInput, number>;
     for (const k of keys) {
-      const s = scoreRange(input[k], crop.ranges[k]);
-      factorScores[k] = s;
-      weightedSum += s * crop.ranges[k].weight;
-      totalWeight += crop.ranges[k].weight;
+      const spec = crop.ranges[k];
+      const dist = normalizedDistance(input[k], spec);
+      factorScores[k] = scoreRange(input[k], spec);
+      weightedSquaredDist += spec.weight * dist * dist;
+
+      const mid = (spec.min + spec.max) / 2;
+      const halfSpan = Math.max(1e-3, (spec.max - spec.min) / 2);
+      const centerOffset = Math.min(1.5, Math.abs(input[k] - mid) / halfSpan);
+      weightedCentrality += spec.weight * centerOffset;
+
+      totalWeight += spec.weight;
     }
 
-    const rawScore = (weightedSum / totalWeight) * 100;
+    // Weighted Euclidean similarity over normalized parameter distances + mild centrality precision
+    const weightedEuclideanDist = Math.sqrt(weightedSquaredDist / totalWeight);
+    const avgCentrality = weightedCentrality / totalWeight;
+    const similarity =
+      Math.exp(-0.75 * weightedEuclideanDist * weightedEuclideanDist) *
+      (1 - 0.04 * avgCentrality);
+    const rawScore = similarity * 99.5;
     const matchPercent = Math.min(99, Math.max(20, Math.round(rawScore)));
 
     const climateAvg =
@@ -515,16 +745,23 @@ export function analyzeSoilAndRecommend(
           : 'acceptable';
 
     return {
-      crop,
-      matchPercent,
-      phFit: toFitLevel(factorScores.ph),
-      climateFit: toFitLevel(climateAvg),
-      nutrientFit,
+      rawScore,
+      match: {
+        crop,
+        matchPercent,
+        phFit: toFitLevel(factorScores.ph),
+        climateFit: toFitLevel(climateAvg),
+        nutrientFit,
+      } satisfies CropMatch,
     };
-  }).sort((a, b) => b.matchPercent - a.matchPercent);
+  })
+    .sort((a, b) => b.rawScore - a.rawScore);
+
+  const scored: CropMatch[] = scoredWithRaw.map((item) => item.match);
 
   const topCrop = scored[0];
-  const alternatives = scored.slice(1, 4);
+  const topThree = scored.slice(0, 3);
+  const alternatives = scored.slice(1, 3);
   const targets = topCrop.crop.targetNPK;
 
   const buildDiagnostic = (
@@ -551,15 +788,22 @@ export function analyzeSoilAndRecommend(
     buildDiagnostic('potassium', input.potassium, targets.k),
   ];
 
-  // Calculate practical fertilizer dosage (kg/ha)
+  // Calculate practical chemical fertilizer dosages (kg/ha)
   const pDeficit = Math.max(0, targets.p - input.phosphorus);
   const dapKgPerHa = pDeficit > 8 ? Math.round(pDeficit / 0.46) : 0;
+  // Single Super Phosphate (16% P2O5 + Sulfur + Calcium) alternative
+  const sspKgPerHa = pDeficit > 8 ? Math.round(pDeficit / 0.16) : 0;
 
   // DAP supplies 18% N alongside 46% P2O5
   const nFromDap = dapKgPerHa * 0.18;
   const remainingNDeficit = Math.max(0, targets.n - input.nitrogen - nFromDap);
   const ureaKgPerHa =
     remainingNDeficit > 8 ? Math.round(remainingNDeficit / 0.46) : 0;
+
+  // Urea needed if farmer selects SSP (0% N) instead of DAP
+  const totalNDeficit = Math.max(0, targets.n - input.nitrogen);
+  const ureaWithSspKgPerHa =
+    totalNDeficit > 8 ? Math.round(totalNDeficit / 0.46) : 0;
 
   const kDeficit = Math.max(0, targets.k - input.potassium);
   const mopKgPerHa = kDeficit > 8 ? Math.round(kDeficit / 0.6) : 0;
@@ -584,21 +828,54 @@ export function analyzeSoilAndRecommend(
     phAmendmentKgPerHa = Math.max(500, Math.round((input.ph - 7.5) * 950));
   }
 
+  // Organic alternative calculation scaled to deficits
+  const nDeficitOnly = Math.max(0, targets.n - input.nitrogen);
+  const vermicompostKgPerHa =
+    nDeficitOnly > 8 ? Math.min(3500, Math.max(800, Math.round(nDeficitOnly * 35))) : 0;
+  const neemCakeKgPerHa =
+    nDeficitOnly > 8 ? Math.min(450, Math.max(150, Math.round(nDeficitOnly * 5))) : 0;
+  const rockPhosphateKgPerHa =
+    pDeficit > 8 ? Math.round(pDeficit / 0.2) : 0;
+  const woodAshKgPerHa =
+    kDeficit > 8 ? Math.min(1000, Math.max(200, Math.round(kDeficit * 10))) : 0;
+  const totalDeficitSum = nDeficitOnly + pDeficit + kDeficit;
+  const fymTonnesPerHa =
+    totalDeficitSum > 15
+      ? Math.min(12, Math.max(4, Math.round(totalDeficitSum / 14)))
+      : 3;
+
   return {
     topCrop,
+    topThree,
     alternatives,
     nutrientDiagnostics,
     fertilizerPlan: {
       ureaKgPerHa,
+      ureaWithSspKgPerHa,
       dapKgPerHa,
+      sspKgPerHa,
       mopKgPerHa,
       ureaKgPerAcre: toAcre(ureaKgPerHa),
       dapKgPerAcre: toAcre(dapKgPerHa),
+      sspKgPerAcre: toAcre(sspKgPerHa),
       mopKgPerAcre: toAcre(mopKgPerHa),
       phCategory,
       phAmendment,
       phAmendmentKgPerHa,
       splitApplicationRequired: ureaKgPerHa >= 65,
+      organicAlternative: {
+        vermicompostKgPerHa,
+        neemCakeKgPerHa,
+        rockPhosphateKgPerHa,
+        woodAshKgPerHa,
+        fymTonnesPerHa,
+        needsBiofertilizerP: pDeficit > 8,
+        needsBiofertilizerK: kDeficit > 8,
+        needsGreenManure:
+          phCategory === 'strongly_alkaline' ||
+          phCategory === 'slightly_alkaline' ||
+          nDeficitOnly > 20,
+      },
     },
     inputSnapshot: input,
   };
