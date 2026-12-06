@@ -1,0 +1,10 @@
+{
+  "name": "Remix KisanSense AI",
+  "description": "Smart Crop and Fertilizer Recommendation System for farmers with real-time weather detection and multilingual support.",
+  "requestFramePermissions": [
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
